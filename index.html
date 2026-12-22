@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy Campus Drops • Final IIT Guwahati Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            swiggy: {
+              orange: '#FC8019',
+              dark: '#E56D0B',
+              light: '#FFF3E8',
+              charcoal: '#111827',
+              emerald: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F3F4F6;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    .phone-frame {
+      box-shadow: 0 25px 50px -12px rgba(17, 24, 39, 0.25), 0 0 0 10px #111827, 0 0 0 12px #374151;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: slideUpFade 0.24s ease-out forwards;
+    }
+
+    @keyframes slideDownBanner {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .push-anim {
+      animation: slideDownBanner 0.3s ease-out forwards;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.15); }
+    }
+    .live-dot {
+      animation: livePulse 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- TOP STUDIO NAVIGATION BAR                                               -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#FC8019] text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-[#111827]">Swiggy Campus Drops</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-[#FC8019] border border-orange-200">
+              IIT Guwahati • All 13 Active Hostels
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Distance Fee Discovery • 4–10+ Flex Batches • Swiggy DropBox</p>
+        </div>
+      </div>
+
+      <!-- 4 Linked Workspace Tabs -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto no-scrollbar" aria-label="Workspace Tabs">
+        <button onclick="switchMainTab('student')" id="tab-btn-student" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Student App</span>
+        </button>
+        <button onclick="switchMainTab('kitchen')" id="tab-btn-kitchen" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-fire-burner"></i>
+          <span>Kitchen KOT</span>
+          <span id="badge-kitchen-count" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-[#FC8019]">18</span>
+        </button>
+        <button onclick="switchMainTab('rider')" id="tab-btn-rider" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-box"></i>
+          <span>Rider DropBox</span>
+          <span id="badge-rider-bags" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#059669]">7</span>
+        </button>
+        <button onclick="switchMainTab('mcp')" id="tab-btn-mcp" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-code"></i>
+          <span>Swiggy MCP Sync</span>
+          <span id="badge-mcp-count" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">2</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE                                                          -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: STUDENT APP + LIVE REVISED ECONOMICS & DEMO CONTROLS         -->
+    <!-- =================================================================== -->
+    <section id="view-student" class="main-view grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: 390px Mobile Prototype Frame -->
+      <div class="lg:col-span-6 flex justify-center">
+        <div class="phone-frame relative w-[390px] max-w-full h-[800px] bg-white rounded-[42px] overflow-hidden flex flex-col">
+
+          <!-- Simulated Push Notification Overlay (Triggered on Rider DropBox Photo) -->
+          <div id="phone-push-notif" class="hidden absolute top-11 inset-x-3 z-40 push-anim bg-[#111827] text-white p-3 rounded-2xl shadow-2xl border border-slate-700 cursor-pointer" onclick="dismissPushNotif()">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-[#059669] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-camera text-xs"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-[#FC8019]">Swiggy DropBox Delivered!</span>
+                  <span class="text-[9px] text-slate-400">now</span>
+                </div>
+                <p id="push-notif-text" class="text-[11px] text-slate-200 leading-snug mt-0.5">
+                  Photo verified at Kapili DropBox. Collect your sealed bag — zero calls needed!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- iOS Status Bar -->
+          <div class="h-10 bg-white px-6 flex items-center justify-between text-[12px] font-semibold text-[#111827] shrink-0 select-none">
+            <span>7:35 PM</span>
+            <div class="w-24 h-5 bg-[#111827] rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+              <i class="fa-solid fa-signal text-[10px]"></i>
+              <i class="fa-solid fa-wifi text-[10px]"></i>
+              <i class="fa-solid fa-battery-three-quarters text-[12px]"></i>
+            </div>
+          </div>
+
+          <!-- Phone App Top Bar (All 13 IITG Active Hostels + One Lite + DineCash) -->
+          <div class="px-4 pb-3 pt-1 bg-white border-b border-slate-100 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <i class="fa-solid fa-location-dot text-[#FC8019] text-sm shrink-0"></i>
+                <select id="hostel-select" onchange="setHostel(this.value)" class="text-xs font-extrabold text-[#111827] bg-transparent focus:outline-none truncate cursor-pointer pr-1">
+                  <option value="Kapili Hostel">Kapili Hostel (300 stu)</option>
+                  <option value="Dihing Hostel">Dihing Hostel (IITG)</option>
+                  <option value="Siang Hostel">Siang Hostel (IITG)</option>
+                  <option value="Brahmaputra Hostel">Brahmaputra Hostel</option>
+                  <option value="Barak Hostel">Barak Hostel (IITG)</option>
+                  <option value="Umiam Hostel">Umiam Hostel (IITG)</option>
+                  <option value="Kameng Hostel">Kameng Hostel (IITG)</option>
+                  <option value="Manas Hostel">Manas Hostel (IITG)</option>
+                  <option value="Lohit Hostel">Lohit Hostel (IITG)</option>
+                  <option value="Disang Hostel">Disang Hostel (IITG)</option>
+                  <option value="Gaurang Hostel">Gaurang Hostel (IITG)</option>
+                  <option value="Dhansiri (Girls' Safe DropBox)">Dhansiri (Girls' Safe Box)</option>
+                  <option value="Subansiri (Girls' Safe DropBox)">Subansiri (Girls' Safe Box)</option>
+                </select>
+              </div>
+              <button onclick="toggleOneLite()" id="one-lite-btn" class="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all">
+                <i class="fa-solid fa-crown text-[9px]"></i>
+                <span>One (7km): <span id="one-lite-label">ON</span></span>
+              </button>
+            </div>
+
+            <!-- Status Chips Row -->
+            <div class="mt-2 flex items-center gap-2">
+              <div class="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-[10px]">
+                <span class="font-bold text-orange-900"><i class="fa-solid fa-fire text-[#FC8019] mr-1"></i>Skip-Night Deal</span>
+                <span id="chip-skip-status" class="font-extrabold text-[#FC8019]">₹25 OFF</span>
+              </div>
+              <div class="flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[10px]">
+                <span class="font-bold text-emerald-900"><i class="fa-solid fa-coins text-[#059669] mr-1"></i>DineCash</span>
+                <span id="wallet-dinecash-val" class="font-extrabold text-[#059669]">₹30</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone Scrollable Screen -->
+          <div id="phone-screen" class="flex-1 overflow-y-auto no-scrollbar bg-[#F8F9FA] pb-20">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+          <!-- Checkout / Edit Batch Bottom Sheet Modal -->
+          <div id="checkout-modal" class="hidden absolute inset-0 z-30 bg-black/55 flex items-end">
+            <div class="w-full bg-white rounded-t-3xl p-5 shadow-2xl max-h-[90%] overflow-y-auto no-scrollbar">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <span id="modal-zone-kicker" class="text-[10px] font-extrabold uppercase tracking-wider text-[#FC8019]">45–60 min City Drop • Past 7km One Cap</span>
+                  <h3 id="modal-dish-name" class="text-base font-extrabold text-[#111827]">Guwahati Dum Biryani</h3>
+                  <p id="modal-kitchen-name" class="text-xs text-slate-500">Central Guwahati Kitchen • Editable 6h–15m ahead</p>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <!-- Flexible Batch Size Fee Tier Strip -->
+              <div class="mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
+                  <span><i class="fa-solid fa-users text-[#FC8019] mr-1"></i>Live Flex Batch: <strong id="modal-batch-count" class="text-[#111827]">7 students</strong></span>
+                  <span class="text-[#059669]">More join = lower fee!</span>
+                </div>
+                <div id="modal-tier-strip" class="grid grid-cols-3 gap-1 text-[10px] text-center">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+
+              <!-- Side-by-Side Distance Fee Comparison -->
+              <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <!-- Solo Swiggy -->
+                <div class="p-3 rounded-2xl bg-red-50/80 border border-red-200">
+                  <div class="text-[10px] font-extrabold uppercase text-red-700 mb-1.5">Solo Swiggy Order</div>
+                  <div class="space-y-1 text-[11px] text-slate-700">
+                    <div class="flex justify-between"><span>Food Item</span><span id="solo-menu-price" class="font-semibold">₹180</span></div>
+                    <div class="flex justify-between"><span>Distance Del</span><span id="solo-del-price" class="font-bold text-red-700">₹140</span></div>
+                    <div class="flex justify-between"><span>Fees &amp; GST</span><span id="solo-fees-price">₹15</span></div>
+                    <div class="pt-1.5 mt-1 border-t border-red-200 flex justify-between text-xs font-extrabold text-red-700">
+                      <span>Solo Total</span><span id="solo-total-price">₹335</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Campus Drop -->
+                <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-[#059669]">
+                  <div class="text-[10px] font-extrabold uppercase text-[#059669] mb-1.5">Campus Flex Drop</div>
+                  <div class="space-y-1 text-[11px] text-slate-700">
+                    <div class="flex justify-between"><span>Dine-In Parity</span><span id="drop-menu-price" class="font-semibold">₹180</span></div>
+                    <div class="flex justify-between"><span>Split Drop Fee</span><span id="drop-fee-price" class="font-bold text-[#059669]">₹26</span></div>
+                    <div class="flex justify-between"><span>GST (5%)</span><span id="drop-gst-price">₹9</span></div>
+                    <div id="drop-skip-row" class="flex justify-between text-orange-700 font-bold">
+                      <span>Skip-Night Deal</span><span id="drop-skip-deduct">-₹25</span>
+                    </div>
+                    <div class="pt-1.5 mt-1 border-t border-emerald-200 flex justify-between text-xs font-extrabold text-[#059669]">
+                      <span>Net Pay</span><span id="drop-total-price">₹190</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Savings Highlight Banner -->
+              <div id="modal-savings-pill" class="mb-3.5 px-3 py-2 rounded-xl bg-[#059669] text-white text-center text-xs font-extrabold shadow-sm">
+                You Save ₹145 vs Solo City Order!
+              </div>
+
+              <!-- Skip-Night Kitchen Discount Toggle -->
+              <div class="mb-3.5 flex items-center justify-between px-3 py-2 rounded-xl bg-orange-50 border border-orange-200">
+                <div>
+                  <div class="text-[11px] font-extrabold text-orange-950">Apply Kitchen Skip-Night Deal (-₹25)</div>
+                  <div class="text-[10px] text-orange-800">Kitchen-funded on bad mess days • ₹0 Swiggy burn</div>
+                </div>
+                <button onclick="toggleSkipDealInModal()" id="modal-skip-toggle" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-[#FC8019] text-white">
+                  APPLIED
+                </button>
+              </div>
+
+              <!-- Delivery Slot Picker (Flexible 6h to 15m ahead) -->
+              <div class="mb-3.5">
+                <div class="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Choose Scheduled Batch Slot (Editable till 15m prior)</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="selectBatchTime('8:30 PM')" id="slot-830" class="slot-opt py-1.5 rounded-xl text-[11px] font-bold border-2 border-[#FC8019] bg-orange-50 text-[#111827]">8:30 PM</button>
+                  <button onclick="selectBatchTime('9:30 PM')" id="slot-930" class="slot-opt py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600">9:30 PM</button>
+                  <button onclick="selectBatchTime('11:00 PM')" id="slot-1100" class="slot-opt py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600">11:00 PM</button>
+                </div>
+              </div>
+
+              <!-- Payment Selector -->
+              <div class="mb-4 grid grid-cols-2 gap-2">
+                <button onclick="selectPayment('UPI Auto-Intent')" id="pay-upi" class="p-2 rounded-xl border-2 border-[#FC8019] bg-orange-50 text-left">
+                  <div class="text-[11px] font-bold text-[#111827]"><i class="fa-solid fa-mobile-retro text-[#FC8019] mr-1"></i>UPI Auto-Intent</div>
+                </button>
+                <button onclick="selectPayment('SwiggyPay')" id="pay-swiggypay" class="p-2 rounded-xl border border-slate-200 bg-white text-left">
+                  <div class="text-[11px] font-bold text-[#111827]"><i class="fa-solid fa-wallet text-[#059669] mr-1"></i>SwiggyPay</div>
+                </button>
+              </div>
+
+              <!-- Primary CTA -->
+              <button onclick="confirmDropOrder()" class="w-full py-3.5 rounded-2xl bg-[#FC8019] hover:bg-[#E56D0B] text-white font-extrabold text-sm shadow-lg shadow-orange-200 transition-all flex items-center justify-center gap-2">
+                <span>Pay <span id="cta-pay-amount">₹190</span> &amp; Join Flex Batch</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phone Bottom Navigation (Matches 4-Step Flow on Slide 3) -->
+          <div class="absolute bottom-0 inset-x-0 h-16 bg-white border-t border-slate-200 px-2 flex items-center justify-around z-20">
+            <button onclick="switchPhoneNav('drops')" id="pnav-drops" class="pnav-btn flex flex-col items-center justify-center gap-0.5 w-16 py-1 rounded-xl">
+              <i class="fa-solid fa-location-crosshairs text-base"></i>
+              <span class="text-[10px] font-bold">ETA Drops</span>
+            </button>
+            <button onclick="switchPhoneNav('campusplus')" id="pnav-campusplus" class="pnav-btn flex flex-col items-center justify-center gap-0.5 w-16 py-1 rounded-xl">
+              <i class="fa-solid fa-store text-base"></i>
+              <span class="text-[10px] font-bold">Campus+</span>
+            </button>
+            <button onclick="switchPhoneNav('dropbox')" id="pnav-dropbox" class="pnav-btn flex flex-col items-center justify-center gap-0.5 w-16 py-1 rounded-xl relative">
+              <i class="fa-solid fa-box-open text-base"></i>
+              <span class="text-[10px] font-bold">DropBox</span>
+              <span id="dropbox-nav-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-[#059669]"></span>
+            </button>
+            <button onclick="switchPhoneNav('dineout')" id="pnav-dineout" class="pnav-btn flex flex-col items-center justify-center gap-0.5 w-16 py-1 rounded-xl">
+              <i class="fa-solid fa-utensils text-base"></i>
+              <span class="text-[10px] font-bold">Dineout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE REVISED ECONOMICS + JUDGE DEMO CONTROLS -->
+      <div class="lg:col-span-6 space-y-5">
+
+        <!-- Live 4-Sided Economics Card (Synced with Slide 4 Revised Numbers) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#FC8019]">Synced with Final Deck (Slide 4)</span>
+              <h2 class="text-lg font-extrabold text-[#111827]">Live IITG Four-Sided Unit Economics</h2>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] text-xs font-bold border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-[#059669] live-dot"></span>
+              Live State
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] font-semibold text-emerald-900">Student City Savings</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="econ-student-save" class="text-2xl font-extrabold text-[#059669]">₹120+</span>
+                <span class="text-xs font-bold text-emerald-700">₹215 vs ₹335</span>
+              </div>
+              <div class="text-[11px] text-emerald-800/80 mt-0.5">Splits ₹140–₹160 city fee</div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
+              <div class="text-[11px] font-semibold text-orange-900">Swiggy Margin / Order</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="econ-swiggy-margin" class="text-2xl font-extrabold text-[#FC8019]">+₹14–₹17</span>
+                <span class="text-xs font-bold text-[#059669]">+40%</span>
+              </div>
+              <div class="text-[11px] text-orange-800/80 mt-0.5">Up from ₹10 solo student</div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Kitchen Profit Lift</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="text-2xl font-extrabold text-[#111827]">+25%</span>
+                <span class="text-xs font-bold text-[#059669]">₹44 → ₹55</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">₹100 real food cost • ₹0 ads</div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Rider Hourly Pay</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="econ-rider-hr" class="text-2xl font-extrabold text-[#111827]">₹191/hr</span>
+                <span class="text-xs font-bold text-[#059669]">+82%</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Batch: <strong id="econ-batch-size" class="text-[#111827]">7</strong> stu • 1 DropBox photo</div>
+            </div>
+          </div>
+
+          <!-- IITG Pilot & Scale Telemetry Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#111827] text-white text-xs">
+            <span class="font-medium text-slate-300">
+              <i class="fa-solid fa-building-columns text-[#FC8019] mr-1.5"></i>Full IITG Pilot (13 Hostels): <strong class="text-white">₹6.0L</strong>
+            </span>
+            <span id="econ-session-orders" class="font-extrabold text-[#FC8019]">0 session orders</span>
+          </div>
+        </div>
+
+        <!-- Interactive Judge & Recording Controls -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-extrabold text-[#111827] mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-[#FC8019]"></i>
+            Live Recording &amp; Judge Demo Controls
+          </h3>
+          <div class="space-y-2.5">
+
+            <!-- Simulate <4 Low Density Fallback -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div>
+                <div class="text-xs font-bold text-amber-950">Simulate &lt;4 Students (Eco Saver Fallback)</div>
+                <div class="text-[11px] text-amber-800">Drops Outer Guwahati batch to 3 students — proves zero cancellations</div>
+              </div>
+              <button onclick="toggleLowDensity()" id="btn-low-density" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition-all">
+                OFF
+              </button>
+            </div>
+
+            <!-- Simulate Bad Mess Skip-Night -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-orange-50 border border-orange-200">
+              <div>
+                <div class="text-xs font-bold text-orange-950">Bad Mess Day (Skip-Night Drop Deals)</div>
+                <div class="text-[11px] text-orange-800">Kitchen-funded extra ₹25 off — zero warden/mess approval</div>
+              </div>
+              <button onclick="toggleSkipNightGlobal()" id="btn-skip-global" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#FC8019] text-white transition-all">
+                ACTIVE
+              </button>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="addBatchmate()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#111827] flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-user-plus text-[#059669]"></i>
+                <span>+1 Batchmate Joins</span>
+              </button>
+              <button onclick="quickCityDropDemo()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#111827] flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-bolt text-[#FC8019]"></i>
+                <span>Demo ₹215 vs ₹335</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live IITG Hostel Leaderboard Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#FC8019]">Weekly Campus Challenge</span>
+              <h3 class="text-sm font-extrabold text-[#111827] flex items-center gap-1.5">
+                <i class="fa-solid fa-trophy text-amber-500"></i>
+                IITG Hostel Leaderboard (13 Hostels)
+              </h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-800">
+              +50 pts / Drop
+            </span>
+          </div>
+          <div id="studio-leaderboard-list" class="space-y-1.5 mb-3">
+            <!-- Rendered dynamically by JS -->
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900 flex items-center justify-between">
+            <span><i class="fa-solid fa-gift text-[#059669] mr-1.5"></i>#1 Hostel Reward: <strong>₹0 City Drop Fee on Sunday!</strong></span>
+            <span id="studio-my-hostel-rank" class="font-extrabold text-[#059669]">#2</span>
+          </div>
+        </div>
+
+        <!-- Real IITG Proof Callout -->
+        <div class="p-4 rounded-2xl bg-slate-800 text-slate-200 text-xs flex items-start gap-3">
+          <i class="fa-solid fa-receipt text-[#FC8019] text-base mt-0.5"></i>
+          <div>
+            <div class="font-bold text-white mb-0.5">Built from Real IIT Guwahati Ground Truth (Poll n=48)</div>
+            <p class="text-slate-300 leading-relaxed">
+              78% of IITG students abandon carts after seeing hidden ₹140–₹160 distance fees (e.g., ₹75 egg roll → ₹258). Upfront ETA zones, unlisted gate eateries (≤20m), flexible 4–10+ batches, and photo-verified DropBoxes fix both student bills and Swiggy margin.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: KITCHEN BATCH KOT DASHBOARD (Realistic +25% Profit)          -->
+    <!-- =================================================================== -->
+    <section id="view-kitchen" class="main-view hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FC8019]">Partner Kitchen Tablet View</span>
+          <h2 class="text-xl font-extrabold text-[#111827]">Consolidated Flex-Batch KOT (15m Lock)</h2>
+          <p class="text-xs text-slate-500">Single bulk prep ticket • ₹0 ad burn • Kitchen-funded Skip-Night Deals bring guaranteed volume</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1 rounded-xl" id="kitchen-switcher">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Consolidated Batch Ticket -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 id="kot-kitchen-title" class="text-base font-extrabold text-[#111827]">Central Guwahati Biryani &amp; Rolls</h3>
+              <p id="kot-kitchen-meta" class="text-xs text-slate-500">45–60 min Zone • Thermal Crate Pickup for IITG Hostels</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-[#059669] text-xs font-bold border border-emerald-200">
+              1 Consolidated KOT
+            </span>
+          </div>
+
+          <!-- Capacity Bar -->
+          <div class="my-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Slot Batch Volume (4–10+ Flex Batches)</span>
+              <span id="kot-cap-text" class="text-[#FC8019]">18 / 25 meals</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="kot-cap-bar" class="h-full bg-[#FC8019] rounded-full transition-all duration-300" style="width:72%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 mb-5" id="kot-dish-list">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Sealed Thermal DropBox Tags</div>
+            <div id="kot-bag-tags" class="flex flex-wrap gap-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Realistic Kitchen Unit Economics (+25%: ₹44 → ₹55) -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-base font-extrabold text-[#111827] mb-1">Realistic Kitchen Profit per ₹195–₹215 Meal</h3>
+            <p class="text-xs text-slate-500 mb-4">Assumes realistic ₹100 food + packaging cost</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">Solo Swiggy Order</div>
+                <div class="text-3xl font-extrabold text-slate-700 mt-1">₹44</div>
+                <div class="text-[11px] text-slate-500 mt-1">₹100 food + high comm + ads</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border-2 border-[#059669]">
+                <div class="text-xs font-bold text-[#059669]">Campus Drop Batch</div>
+                <div class="text-3xl font-extrabold text-[#059669] mt-1">₹55</div>
+                <div class="text-[11px] text-emerald-800 font-semibold mt-1">+25% Profit • ₹0 Ads • Bulk Prep</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between">
+              <span class="text-xs font-bold text-orange-900">Tonight's Batch Net Profit</span>
+              <span id="kot-total-profit" class="text-lg font-extrabold text-[#FC8019]">₹990</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: RIDER BATCH TRIP + SWIGGY DROPBOX PHOTO PROOF (ZERO CALLS)   -->
+    <!-- =================================================================== -->
+    <section id="view-rider" class="main-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Rider DropBox Manifest & Photo Trigger -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#059669]">Delivery Partner Batch Manifest</span>
+              <h2 class="text-xl font-extrabold text-[#111827]">1 Pickup → 1 Swiggy DropBox (Zero Calls)</h2>
+            </div>
+            <span id="rider-bag-pill" class="px-3 py-1.5 rounded-full bg-[#111827] text-white text-xs font-extrabold">
+              7 Student Orders
+            </span>
+          </div>
+
+          <!-- Route Steps -->
+          <div class="my-5 space-y-3.5">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-orange-100 text-[#FC8019] flex items-center justify-center font-bold shrink-0">1</div>
+              <div class="flex-1 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between items-center">
+                  <h4 class="text-sm font-extrabold text-[#111827]">Thermal Crate Pickup</h4>
+                  <span class="text-xs font-bold text-[#FC8019]">Hot-Sealed (65°C)</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Collect all <span class="rider-bag-count font-bold text-[#111827]">7</span> bags in one insulated crate for the 45–60 min trip.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-100 text-[#059669] flex items-center justify-center font-bold shrink-0">2</div>
+              <div class="flex-1 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <div class="flex justify-between items-center">
+                  <h4 id="rider-hostel-title" class="text-sm font-extrabold text-[#111827]">Drop at Kapili Swiggy DropBox</h4>
+                  <span class="text-xs font-bold text-[#059669]">Zero Student Calls</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">Place bags inside guard-desk Thermal DropBox, snap 1 photo, and auto-notify all students in the batch at once.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bag List -->
+          <div class="mb-4">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Batch Orders Inside Thermal Crate</div>
+            <div id="rider-bag-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Interactive DropBox Photo Button -->
+          <button onclick="triggerRiderDropBoxPhoto()" id="btn-rider-drop" class="w-full py-3.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera"></i>
+            <span>Snap DropBox Photo &amp; Notify All <span class="rider-bag-count">7</span> Students</span>
+          </button>
+        </div>
+
+        <!-- Right: Dynamic Rider Earnings -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-[#111827] mb-1">Dynamic Batch Payout Calculator</h3>
+            <p class="text-xs text-slate-500 mb-4">Scales live as batch grows from 4 → 10+ students</p>
+
+            <div class="space-y-2.5 text-sm mb-5">
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">Base Batch Trip Pay</span>
+                <span class="font-bold text-[#111827]">₹61.50</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">Extra Orders (<span id="rider-extra-bags">6</span> × ₹12)</span>
+                <span id="rider-extra-pay" class="font-bold text-[#059669]">+₹72.00</span>
+              </div>
+              <div class="flex justify-between py-2 border-b border-slate-100">
+                <span class="text-slate-600">Gate Calling / Wait Time</span>
+                <span class="font-bold text-[#059669]">0 mins (DropBox Photo)</span>
+              </div>
+              <div class="flex justify-between py-2.5 text-base font-extrabold text-[#111827]">
+                <span>Total Trip Payout</span>
+                <span id="rider-total-pay" class="text-[#FC8019]">₹133.50</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#111827] text-white">
+            <div class="text-xs text-slate-400 font-semibold">Effective Hourly Earnings</div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="rider-hourly-rate" class="text-3xl font-extrabold text-[#059669]">₹191/hr</span>
+              <span id="rider-hourly-lift" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">+82% vs ₹105/hr solo</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Cuts evening delivery bikes inside IIT Guwahati campus by 80% • Target ≥80% On-Time Drop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SWIGGY MCP SYNC INSPECTOR                                    -->
+    <!-- =================================================================== -->
+    <section id="view-mcp" class="main-view hidden space-y-5">
+      <div class="bg-[#111827] text-white rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#059669] live-dot"></span>
+            <h2 class="text-base font-extrabold">Swiggy MCP Sync Log (Food &amp; Dineout Connectors)</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">OAuth 2.1 PKCE Verified</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">mcp.swiggy.com/food</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">mcp.swiggy.com/dineout</span>
+            <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">₹1,000 Safe Cap</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="triggerTestMcp('food')" class="px-3 py-1.5 rounded-lg bg-[#FC8019] hover:bg-[#E56D0B] text-white text-xs font-bold">Test Food Sync</button>
+          <button onclick="triggerTestMcp('dineout')" class="px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-emerald-700 text-white text-xs font-bold">Test Dineout Sync</button>
+          <button onclick="clearMcpLogs()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold">Clear</button>
+        </div>
+      </div>
+
+      <div id="mcp-log-container" class="space-y-3 max-h-[580px] overflow-y-auto thin-scroll pr-1">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CUSTOM TOAST CONTAINER (No alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC & SHARED REACTIVE STATE                               -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. SHARED APPLICATION STATE (100% Synced with Revised 5-Slide Deck)
+    // -------------------------------------------------------------------------
+    const state = {
+      activeTab: 'student',
+      phoneNav: 'drops',          // 'drops' | 'campusplus' | 'dropbox' | 'dineout'
+      hostel: 'Kapili Hostel',
+      oneLite: true,              // Swiggy One (Free delivery capped at 7km)
+      etaFilter: 'all',           // 'all' | '20m' | '30m' | '45m' | '60m'
+      skipNightActive: true,      // Kitchen-funded ₹25 off on unpopular mess days
+      applySkipInModal: true,
+      simulateLowDensity: false,  // Drops 30-45m zone to 3 students (<4 Eco Saver)
+      selectedBatchTime: '8:30 PM',
+      paymentMethod: 'UPI Auto-Intent',
+      activeCheckout: null,       // { kitchen, dish }
+      editingOrderId: null,       // Allows editing scheduled order up to 15m before drop
+      sessionOrders: 0,
+      dineCash: 30,
+      riderBags: 7,
+      riderPhotoTaken: false,
+      riderPhotoTime: null,
+      selectedKitchenTab: 'k4',
+
+      // Student's Active Scheduled Batch Order (Editable 6h -> 15m before delivery)
+      myOrder: null,              // { id, tag, kitchenId, kitchenName, dishName, price, soloTotal, netPaid, batchTime, etaZone, delivered, collected }
+
+      // 4 Distance-Tiered Restaurant Anchors matching Slide 1 & Slide 2
+      kitchens: [
+        {
+          id: 'k1',
+          name: 'Khokha Gate Paratha & Roll',
+          area: 'IITG Gate • 1.8 km',
+          etaZone: '20m',
+          etaLabel: '≤ 20 min',
+          unlistedNew: true,      // Previously unlisted local eatery!
+          within7km: true,
+          soloDelFee: 35,
+          soloOtherFees: 10,
+          joined: 8,
+          kotCount: 14,
+          cap: 25,
+          dishes: [
+            { id: 'd1', name: 'Double Egg Roll (Local Gate)', price: 75, kotQty: 9, veg: false },
+            { id: 'd2', name: 'Paneer Bhurji + 2 Parathas', price: 110, kotQty: 5, veg: true }
+          ]
+        },
+        {
+          id: 'k2',
+          name: 'Amingaon Biryani & Thali House',
+          area: 'Amingaon • 5.4 km',
+          etaZone: '30m',
+          etaLabel: '20–30 min',
+          unlistedNew: false,
+          within7km: true,
+          soloDelFee: 58,
+          soloOtherFees: 14,
+          joined: 7,
+          kotCount: 16,
+          cap: 25,
+          dishes: [
+            { id: 'd3', name: 'Chicken Dum Biryani', price: 180, kotQty: 10, veg: false },
+            { id: 'd4', name: 'Veg Thali + Paneer Bowl', price: 180, kotQty: 6, veg: true }
+          ]
+        },
+        {
+          id: 'k3',
+          name: 'Jalukbari Momo & Noodle Bar',
+          area: 'Outer Guwahati • 9.8 km',
+          etaZone: '45m',
+          etaLabel: '30–45 min',
+          unlistedNew: false,
+          within7km: false,       // Past 7km Swiggy One Cap!
+          soloDelFee: 105,
+          soloOtherFees: 16,
+          joined: 6,
+          kotCount: 12,
+          cap: 25,
+          dishes: [
+            { id: 'd5', name: 'Steamed Momos + Chilli Noodles', price: 180, kotQty: 7, veg: true },
+            { id: 'd6', name: 'Chicken Fried Rice Combo', price: 190, kotQty: 5, veg: false }
+          ]
+        },
+        {
+          id: 'k4',
+          name: 'Central Guwahati City Kitchen',
+          area: 'GS Road / Fancy Bazar • 19 km',
+          etaZone: '60m',
+          etaLabel: '45–60 min',
+          unlistedNew: false,
+          within7km: false,       // Past 7km Swiggy One Cap!
+          soloDelFee: 140,        // Reflects real ₹140–₹160 receipt proof
+          soloOtherFees: 15,
+          joined: 7,
+          kotCount: 18,
+          cap: 25,
+          dishes: [
+            { id: 'd7', name: 'Royal City Dum Biryani', price: 180, kotQty: 11, veg: false },
+            { id: 'd8', name: 'Hazelnut Cake Jar + Brownie', price: 229, kotQty: 7, veg: true }
+          ]
+        }
+      ],
+
+      // Campus+ Tab State (Slide 3 Step 03)
+      canteenItems: [
+        { id: 'c1', name: 'Kapili Canteen • Aloo Paratha + Curd', price: 25, ordered: false },
+        { id: 'c2', name: 'Core Academic Canteen • Masala Maggi + Chai', price: 40, ordered: false }
+      ],
+      popupRsvp: false,
+      popupCount: 164,
+
+      // Weekly IITG Hostel Leaderboard Points (All 13 Active Hostels, ex-Dibang)
+      hostelPoints: {
+        'Brahmaputra Hostel': 1420,
+        'Kapili Hostel': 1380,
+        'Dihing Hostel': 1290,
+        'Siang Hostel': 1210,
+        'Lohit Hostel': 1140,
+        'Kameng Hostel': 1080,
+        'Disang Hostel': 1020,
+        'Subansiri (Girls\' Safe DropBox)': 990,
+        'Umiam Hostel': 940,
+        'Manas Hostel': 890,
+        'Barak Hostel': 850,
+        'Dhansiri (Girls\' Safe DropBox)': 820,
+        'Gaurang Hostel': 760
+      },
+
+      // Dineout MCP State
+      dineoutPlaces: [
+        { id: 'do1', name: 'Terra Mayaa', area: 'GS Road, Guwahati', discount: 'Flat 20% Off + DineCash' },
+        { id: 'do2', name: 'Michinga', area: 'Uzan Bazar, Guwahati', discount: 'Flat 15% Off + DineCash' },
+        { id: 'do3', name: 'Cafe Hendrix', area: 'Zoo Road, Guwahati', discount: 'Flat 25% Off + DineCash' }
+      ],
+      selectedDineout: null,
+      selectedDineoutSlot: '8:00 PM',
+      dineoutBooking: null,
+
+      // Swiggy MCP Sync Log
+      mcpLogs: [
+        {
+          id: 1,
+          time: '19:34:10',
+          server: 'https://mcp.swiggy.com/food',
+          tool: 'oauth2_pkce_init',
+          latency: 78,
+          req: { jsonrpc: '2.0', id: 1, method: 'auth/pkce', params: { campus: 'IIT_Guwahati_13_Hostels_Ex_Dibang' } },
+          res: { jsonrpc: '2.0', id: 1, result: { status: 'connected', one_free_cap_km: 7, v1_order_cap_inr: 1000 } }
+        },
+        {
+          id: 2,
+          time: '19:34:12',
+          server: 'https://mcp.swiggy.com/food',
+          tool: 'get_eta_fee_bands',
+          latency: 96,
+          req: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_eta_fee_bands', arguments: { hostel: 'Kapili Hostel' } } },
+          res: { jsonrpc: '2.0', id: 2, result: { bands: ['<=20m: ₹5', '20-30m: ₹5-10', '30-45m: ₹15-20', '45-60m: ₹25-30'] } }
+        }
+      ]
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. DYNAMIC FLEX-BATCH FEE HELPER (4–10+ Students)
+    // -------------------------------------------------------------------------
+    function getBatchDropFee(kitchen) {
+      const n = (state.simulateLowDensity && kitchen.id === 'k3') ? 3 : kitchen.joined;
+      if (kitchen.etaZone === '20m') return state.oneLite ? 0 : 5;
+      if (kitchen.etaZone === '30m') {
+        if (state.oneLite && kitchen.within7km) return 0;
+        return n >= 7 ? 5 : 10;
+      }
+      if (kitchen.etaZone === '45m') {
+        // Outside 7km cap -> One doesn't waive solo, so Drop saves massively
+        if (n >= 10) return 15;
+        if (n >= 6) return 18;
+        return 20;
+      }
+      // 45-60m Central Guwahati (Outside 7km cap)
+      if (n >= 10) return 22;
+      if (n >= 6) return 26;
+      return 30;
+    }
+
+    function getFeeTiersForZone(etaZone) {
+      if (etaZone === '20m') return [{ label: '4–5 stu', fee: '₹5' }, { label: '6–9 stu', fee: '₹5' }, { label: '10+ stu', fee: '₹0–5' }];
+      if (etaZone === '30m') return [{ label: '4–5 stu', fee: '₹10' }, { label: '6–9 stu', fee: '₹5' }, { label: '10+ stu', fee: '₹5' }];
+      if (etaZone === '45m') return [{ label: '4–5 stu', fee: '₹20' }, { label: '6–9 stu', fee: '₹18' }, { label: '10+ stu', fee: '₹15' }];
+      return [{ label: '4–5 stu', fee: '₹30' }, { label: '6–9 stu', fee: '₹26' }, { label: '10+ stu', fee: '₹22' }];
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TOAST & PUSH NOTIFICATION HELPERS
+    // -------------------------------------------------------------------------
+    function showToast(msg, type = 'dark') {
+      const container = document.getElementById('toast-container');
+      const bg = type === 'orange' ? 'bg-[#FC8019] text-white' : type === 'green' ? 'bg-[#059669] text-white' : 'bg-[#111827] text-white';
+      const el = document.createElement('div');
+      el.className = `toast-anim px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 ${bg}`;
+      el.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${msg}</span>`;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => { if (container.contains(el)) el.remove(); }, 2800);
+    }
+
+    function triggerPhonePush(text) {
+      const box = document.getElementById('phone-push-notif');
+      document.getElementById('push-notif-text').textContent = text;
+      box.classList.remove('hidden');
+      setTimeout(() => { box.classList.add('hidden'); }, 6000);
+    }
+
+    function dismissPushNotif() {
+      document.getElementById('phone-push-notif').classList.add('hidden');
+      switchPhoneNav('dropbox');
+    }
+
+    function logMcpCall(serverType, toolName, args, resObj) {
+      const id = state.mcpLogs.length + 1;
+      const time = new Date().toTimeString().split(' ')[0];
+      const server = serverType === 'food' ? 'https://mcp.swiggy.com/food' : 'https://mcp.swiggy.com/dineout';
+      state.mcpLogs.unshift({
+        id,
+        time,
+        server,
+        tool: toolName,
+        latency: Math.floor(68 + Math.random() * 95),
+        req: { jsonrpc: '2.0', id, method: 'tools/call', params: { name: toolName, arguments: args } },
+        res: { jsonrpc: '2.0', id, result: resObj }
+      });
+      renderMcpInspector();
+      updateHeaderBadges();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. NAVIGATION & DEMO CONTROLS
+    // -------------------------------------------------------------------------
+    function switchMainTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-[#111827]', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:text-[#111827]');
+      });
+      const active = document.getElementById(`tab-btn-${tab}`);
+      active.classList.add('bg-white', 'text-[#111827]', 'shadow-sm');
+      active.classList.remove('text-slate-600');
+    }
+
+    function switchPhoneNav(nav) {
+      state.phoneNav = nav;
+      renderPhoneScreen();
+    }
+
+    function setHostel(val) {
+      state.hostel = val;
+      logMcpCall('food', 'set_campus_dropbox', { hostel: val }, { dropbox_id: `DBX-${val.slice(0,3).toUpperCase()}`, guard_desk_ready: true });
+      showToast(`DropBox set to ${val.split(' (')[0]}`);
+      renderAll();
+    }
+
+    function setEtaFilter(zone) {
+      state.etaFilter = zone;
+      renderPhoneScreen();
+    }
+
+    function toggleOneLite() {
+      state.oneLite = !state.oneLite;
+      showToast(state.oneLite ? 'Swiggy One ON (Free solo capped at 7km)' : 'Swiggy One OFF');
+      renderAll();
+    }
+
+    function toggleLowDensity() {
+      state.simulateLowDensity = !state.simulateLowDensity;
+      const btn = document.getElementById('btn-low-density');
+      btn.textContent = state.simulateLowDensity ? 'ON (3 stu)' : 'OFF';
+      btn.className = state.simulateLowDensity
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition-all';
+      showToast(state.simulateLowDensity ? 'Simulated <4 orders: Eco Saver Auto-Fallback ON' : 'Normal cluster density restored');
+      renderPhoneScreen();
+    }
+
+    function toggleSkipNightGlobal() {
+      state.skipNightActive = !state.skipNightActive;
+      state.applySkipInModal = state.skipNightActive;
+      const btn = document.getElementById('btn-skip-global');
+      btn.textContent = state.skipNightActive ? 'ACTIVE' : 'OFF';
+      btn.className = state.skipNightActive
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#FC8019] text-white transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-orange-300 text-orange-900 transition-all';
+      showToast(state.skipNightActive ? 'Skip-Night Deal ACTIVE: Extra ₹25 off from kitchens' : 'Skip-Night Deal turned OFF');
+      renderAll();
+    }
+
+    function addBatchmate() {
+      const cityK = state.kitchens.find(k => k.id === 'k4');
+      cityK.joined += 1;
+      cityK.kotCount += 1;
+      state.riderBags += 1;
+      awardHostelPoints(state.hostel, 25);
+      const newFee = getBatchDropFee(cityK);
+      showToast(`+1 student joined (${cityK.joined} stu)! Fee ₹${newFee} • +25 pts to ${state.hostel.split(' (')[0]}`, 'green');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4B. HOSTEL LEADERBOARD HELPERS
+    // -------------------------------------------------------------------------
+    function awardHostelPoints(hostelName, pts) {
+      if (state.hostelPoints[hostelName] === undefined) {
+        state.hostelPoints[hostelName] = 750;
+      }
+      state.hostelPoints[hostelName] += pts;
+    }
+
+    function getSortedLeaderboard() {
+      return Object.entries(state.hostelPoints)
+        .map(([name, pts]) => ({ name, shortName: name.split(' (')[0], pts }))
+        .sort((a, b) => b.pts - a.pts);
+    }
+
+    function quickCityDropDemo() {
+      state.etaFilter = '60m';
+      switchPhoneNav('drops');
+      openCheckoutModal('k4', 'd7');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. CHECKOUT & FLEX-BATCH ORDER FLOW
+    // -------------------------------------------------------------------------
+    function openCheckoutModal(kitchenId, dishId) {
+      const k = state.kitchens.find(x => x.id === kitchenId);
+      const d = k.dishes.find(x => x.id === dishId);
+      state.activeCheckout = { kitchen: k, dish: d };
+      state.applySkipInModal = state.skipNightActive;
+      updateCheckoutModalUI();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function updateCheckoutModalUI() {
+      if (!state.activeCheckout) return;
+      const { kitchen: k, dish: d } = state.activeCheckout;
+      const dropFee = getBatchDropFee(k);
+      const gst = Math.round(d.price * 0.05);
+      const skipDeduct = state.applySkipInModal ? 25 : 0;
+      const dropTotal = Math.max(40, d.price + gst + dropFee - skipDeduct);
+      const soloDel = (state.oneLite && k.within7km && d.price >= 199) ? 0 : k.soloDelFee;
+      const soloTotal = d.price + soloDel + k.soloOtherFees;
+      const saved = Math.max(0, soloTotal - dropTotal);
+
+      document.getElementById('modal-zone-kicker').textContent = `${k.etaLabel} Zone • ${k.within7km ? 'Inside 7km' : 'Outside 7km Swiggy One Cap'}`;
+      document.getElementById('modal-dish-name').textContent = d.name;
+      document.getElementById('modal-kitchen-name').textContent = `${k.name} • Edit 6h–15m before drop`;
+
+      const batchCount = (state.simulateLowDensity && k.id === 'k3') ? 3 : k.joined;
+      document.getElementById('modal-batch-count').textContent = `${batchCount} students`;
+      const tiers = getFeeTiersForZone(k.etaZone);
+      document.getElementById('modal-tier-strip').innerHTML = tiers.map((t, idx) => {
+        const active = (idx === 0 && batchCount <= 5) || (idx === 1 && batchCount >= 6 && batchCount <= 9) || (idx === 2 && batchCount >= 10);
+        return `<div class="py-1 rounded-lg font-bold ${active ? 'bg-[#FC8019] text-white' : 'bg-white text-slate-600 border border-slate-200'}">${t.label}: ${t.fee}</div>`;
+      }).join('');
+
+      document.getElementById('solo-menu-price').textContent = `₹${d.price}`;
+      document.getElementById('solo-del-price').textContent = `₹${soloDel}`;
+      document.getElementById('solo-fees-price').textContent = `₹${k.soloOtherFees}`;
+      document.getElementById('solo-total-price').textContent = `₹${soloTotal}`;
+
+      document.getElementById('drop-menu-price').textContent = `₹${d.price}`;
+      document.getElementById('drop-fee-price').textContent = `₹${dropFee}`;
+      document.getElementById('drop-gst-price').textContent = `₹${gst}`;
+      document.getElementById('drop-skip-row').classList.toggle('hidden', !state.applySkipInModal);
+      document.getElementById('drop-skip-deduct').textContent = `-₹${skipDeduct}`;
+      document.getElementById('drop-total-price').textContent = `₹${dropTotal}`;
+      document.getElementById('cta-pay-amount').textContent = `₹${dropTotal}`;
+      document.getElementById('modal-savings-pill').textContent = `You Save ₹${saved} vs Solo Ordering!`;
+
+      const skipBtn = document.getElementById('modal-skip-toggle');
+      skipBtn.textContent = state.applySkipInModal ? 'APPLIED' : 'APPLY';
+      skipBtn.className = state.applySkipInModal
+        ? 'px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-[#FC8019] text-white'
+        : 'px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white border border-orange-300 text-orange-900';
+    }
+
+    function toggleSkipDealInModal() {
+      state.applySkipInModal = !state.applySkipInModal;
+      updateCheckoutModalUI();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function selectBatchTime(t) {
+      state.selectedBatchTime = t;
+      ['8:30 PM', '9:30 PM', '11:00 PM'].forEach(slot => {
+        const id = slot === '8:30 PM' ? 'slot-830' : slot === '9:30 PM' ? 'slot-930' : 'slot-1100';
+        const el = document.getElementById(id);
+        el.className = slot === t
+          ? 'slot-opt py-1.5 rounded-xl text-[11px] font-bold border-2 border-[#FC8019] bg-orange-50 text-[#111827]'
+          : 'slot-opt py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600';
+      });
+    }
+
+    function selectPayment(method) {
+      state.paymentMethod = method;
+      document.getElementById('pay-upi').className = method === 'UPI Auto-Intent'
+        ? 'p-2 rounded-xl border-2 border-[#FC8019] bg-orange-50 text-left'
+        : 'p-2 rounded-xl border border-slate-200 bg-white text-left';
+      document.getElementById('pay-swiggypay').className = method === 'SwiggyPay'
+        ? 'p-2 rounded-xl border-2 border-[#FC8019] bg-orange-50 text-left'
+        : 'p-2 rounded-xl border border-slate-200 bg-white text-left';
+    }
+
+    function confirmDropOrder() {
+      if (!state.activeCheckout) return;
+      const { kitchen: k, dish: d } = state.activeCheckout;
+      const dropFee = getBatchDropFee(k);
+      const gst = Math.round(d.price * 0.05);
+      const skipDeduct = state.applySkipInModal ? 25 : 0;
+      const netPaid = Math.max(40, d.price + gst + dropFee - skipDeduct);
+      const soloDel = (state.oneLite && k.within7km && d.price >= 199) ? 0 : k.soloDelFee;
+      const soloTotal = d.price + soloDel + k.soloOtherFees;
+
+      k.joined += 1;
+      k.kotCount += 1;
+      d.kotQty += 1;
+      state.sessionOrders += 1;
+      state.riderBags += 1;
+      state.riderPhotoTaken = false;
+
+      const hCode = state.hostel.slice(0, 3).toUpperCase();
+      const bagTag = `#${hCode}-${String(state.riderBags).padStart(2, '0')}`;
+
+      state.myOrder = {
+        tag: bagTag,
+        kitchenId: k.id,
+        kitchenName: k.name,
+        dishName: d.name,
+        etaLabel: k.etaLabel,
+        batchTime: state.selectedBatchTime,
+        netPaid,
+        soloTotal,
+        delivered: false,
+        collected: false
+      };
+
+      logMcpCall('food', 'join_campus_flex_batch', {
+        hostel: state.hostel,
+        kitchen: k.name,
+        eta_band: k.etaLabel,
+        dish: d.name,
+        slot: state.selectedBatchTime,
+        skip_night_discount: skipDeduct,
+        net_inr: netPaid
+      }, {
+        status: 'batch_joined_editable',
+        bag_tag: bagTag,
+        batch_students: k.joined,
+        hostel_points_awarded: 50,
+        editable_until: '15_mins_before_delivery'
+      });
+
+      awardHostelPoints(state.hostel, 50);
+      closeCheckoutModal();
+      showToast(`Joined ${state.selectedBatchTime} Batch (${bagTag}) • +50 pts to ${state.hostel.split(' (')[0]}!`, 'green');
+      renderAll();
+    }
+
+    function editScheduledOrder() {
+      if (!state.myOrder || state.myOrder.delivered) return;
+      const k = state.kitchens.find(x => x.id === state.myOrder.kitchenId);
+      const altDish = k.dishes.find(d => d.name !== state.myOrder.dishName) || k.dishes[0];
+      state.myOrder.dishName = altDish.name;
+      showToast(`Order edited before 15m lock → Switched to ${altDish.name}!`, 'orange');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. RIDER SWIGGY DROPBOX PHOTO + INSTANT NOTIFICATION (NO CALLS)
+    // -------------------------------------------------------------------------
+    function triggerRiderDropBoxPhoto() {
+      state.riderPhotoTaken = true;
+      state.riderPhotoTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (state.myOrder) {
+        state.myOrder.delivered = true;
+      }
+
+      logMcpCall('food', 'dropbox_photo_notify_batch', {
+        hostel_dropbox: `${state.hostel.split(' (')[0]} Thermal DropBox`,
+        bags_delivered: state.riderBags,
+        photo_verified: true,
+        individual_calls: 0
+      }, {
+        push_notifications_sent: state.riderBags,
+        status: 'ready_for_pickup'
+      });
+
+      document.getElementById('dropbox-nav-dot').classList.remove('hidden');
+      triggerPhonePush(`Photo proof uploaded at ${state.hostel.split(' (')[0]} DropBox (${state.riderPhotoTime}). Grab your bag — zero calls!`);
+      showToast(`DropBox Photo Clicked! Instant alert sent to all ${state.riderBags} students.`, 'green');
+      renderAll();
+    }
+
+    function markOrderCollected() {
+      if (!state.myOrder || state.myOrder.collected) return;
+      state.myOrder.collected = true;
+      state.dineCash += 10;
+      showToast('Bag collected from Swiggy DropBox! +₹10 DineCash added.', 'green');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CAMPUS+ & DINEOUT ACTIONS
+    // -------------------------------------------------------------------------
+    function orderCanteenItem(id) {
+      const item = state.canteenItems.find(x => x.id === id);
+      item.ordered = true;
+      awardHostelPoints(state.hostel, 15);
+      showToast(`Canteen Pre-Order Confirmed! Token #CAP-14 • +15 pts to ${state.hostel.split(' (')[0]}.`, 'green');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SCREEN RENDERERS
+    // -------------------------------------------------------------------------
+    function renderPhoneScreen() {
+      document.querySelectorAll('.pnav-btn').forEach(b => {
+        b.classList.remove('text-[#FC8019]', 'bg-orange-50');
+        b.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById(`pnav-${state.phoneNav}`);
+      if (activeNav) {
+        activeNav.classList.add('text-[#FC8019]', 'bg-orange-50');
+        activeNav.classList.remove('text-slate-400');
+      }
+
+      const screen = document.getElementById('phone-screen');
+
+      // --- PHONE TAB 1: DISTANCE ETA DISCOVERY & FLEX DROPS ---
+      if (state.phoneNav === 'drops') {
+        const filtered = state.etaFilter === 'all'
+          ? state.kitchens
+          : state.kitchens.filter(k => k.etaZone === state.etaFilter);
+
+        const activeOrderBar = state.myOrder ? `
+          <div class="mx-3.5 mt-3 p-3 rounded-2xl bg-[#111827] text-white shadow-md">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-extrabold uppercase text-[#FC8019]">
+                ${state.myOrder.delivered ? 'Delivered to Swiggy DropBox' : `Scheduled Flex Batch • ${state.myOrder.batchTime}`}
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${state.myOrder.delivered ? 'bg-[#059669] text-white' : 'bg-slate-700 text-slate-200'}">
+                ${state.myOrder.tag}
+              </span>
+            </div>
+            <div class="text-xs font-extrabold">${state.myOrder.dishName}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${state.myOrder.kitchenName} • Paid ₹${state.myOrder.netPaid} (Saved ₹${state.myOrder.soloTotal - state.myOrder.netPaid})</div>
+            <div class="mt-2.5 flex gap-2">
+              ${!state.myOrder.delivered ? `
+                <button onclick="editScheduledOrder()" class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">
+                  <i class="fa-solid fa-pen mr-1 text-[#FC8019]"></i>Edit Order (Till 15m prior)
+                </button>
+                <button onclick="switchMainTab('rider')" class="flex-1 py-1.5 rounded-xl bg-[#059669] text-[11px] font-bold">
+                  Go to Rider DropBox →
+                </button>
+              ` : `
+                <button onclick="switchPhoneNav('dropbox')" class="w-full py-1.5 rounded-xl bg-[#059669] text-[11px] font-extrabold">
+                  <i class="fa-solid fa-camera mr-1"></i>View DropBox Photo &amp; Collect
+                </button>
+              `}
+            </div>
+          </div>
+        ` : '';
+
+        const cardsHtml = filtered.map(k => {
+          const isLow = state.simulateLowDensity && k.id === 'k3';
+          const count = isLow ? 3 : k.joined;
+          const dropFee = getBatchDropFee(k);
+          const soloFeeLabel = `₹${k.soloDelFee}`;
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+              <!-- Top Header with Upfront ETA & Distance Fee Transparency -->
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-xs font-extrabold text-[#111827]">${k.name}</h4>
+                    ${k.unlistedNew ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-[#059669] text-[9px] font-extrabold uppercase">New Local Gate</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-regular fa-clock text-[#FC8019] mr-1"></i>${k.etaLabel} • ${k.area}</p>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${k.within7km ? 'bg-emerald-50 text-[#059669] border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200'}">
+                  ${k.within7km ? '≤ 7km Zone' : 'Past 7km Cap'}
+                </span>
+              </div>
+
+              <!-- Upfront Delivery Cost Comparison Strip (User's Core Request!) -->
+              <div class="mb-2.5 p-2 rounded-xl flex items-center justify-between text-[10px] ${k.within7km ? 'bg-slate-50 border border-slate-200' : 'bg-orange-50/90 border border-orange-200'}">
+                <span class="text-slate-600 font-semibold">Upfront Solo Del: <strong class="text-red-700 line-through">${soloFeeLabel}</strong></span>
+                <span class="font-extrabold text-[#059669]">Flex Drop Fee: ₹${dropFee}</span>
+              </div>
+
+              <!-- Flexible Batch Progress (4 to 10+ Students) -->
+              <div class="mb-2.5 flex items-center justify-between text-[10px] font-bold">
+                <span class="${isLow ? 'text-amber-700' : 'text-[#059669]'}">
+                  <i class="fa-solid fa-users mr-1"></i>${count} students in batch ${isLow ? '(Eco Saver Active)' : '(4–10+ Flex)'}
+                </span>
+                <span class="text-slate-400">Edit 6h–15m prior</span>
+              </div>
+
+              ${isLow ? `
+                <div class="mb-2.5 p-2 rounded-xl bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-900">
+                  <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>Under 4 students? Never cancelled — auto-dispatched via Eco Saver at locked Drop Fee!
+                </div>
+              ` : ''}
+
+              <!-- Dishes -->
+              <div class="space-y-2">
+                ${k.dishes.map(d => {
+                  const soloEst = d.price + k.soloDelFee + k.soloOtherFees;
+                  const dropEst = Math.max(40, d.price + Math.round(d.price * 0.05) + dropFee - (state.skipNightActive ? 25 : 0));
+                  return `
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+                      <div class="min-w-0 pr-2">
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-sm border ${d.veg ? 'border-[#059669] text-[#059669]' : 'border-red-600 text-red-600'} flex items-center justify-center text-[6px]">●</span>
+                          <span class="text-xs font-bold text-[#111827] truncate">${d.name}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
+                          <span class="font-extrabold text-[#059669]">~₹${dropEst} Drop</span>
+                          <span class="text-slate-400 line-through">₹${soloEst} Solo</span>
+                        </div>
+                      </div>
+                      <button onclick="openCheckoutModal('${k.id}', '${d.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#FC8019] hover:bg-[#E56D0B] text-white text-[11px] font-extrabold shadow-sm">
+                        Join Batch
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        screen.innerHTML = `
+          ${activeOrderBar}
+
+          <!-- Skip-Night Bad-Mess Deal Banner (Zero Mess Rebate, Kitchen-Funded) -->
+          ${state.skipNightActive ? `
+            <div class="mx-3.5 mt-3 p-3 rounded-2xl bg-gradient-to-r from-orange-500 to-[#FC8019] text-white shadow-sm">
+              <div class="flex items-center justify-between mb-0.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Skip-Night Drop Exclusive</span>
+                <span class="text-[10px] font-bold">Kitchen-Funded</span>
+              </div>
+              <p class="text-xs font-extrabold mt-1">Unpopular Mess Night? Extra ₹25 OFF Flex Drops!</p>
+              <p class="text-[10px] text-orange-100">Auto-applies on scheduled batches • Zero mess/warden approval needed.</p>
+            </div>
+          ` : ''}
+
+          <!-- 4 Distance/ETA Filter Pills (Upfront Fee Discovery) -->
+          <div class="px-3.5 mt-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-extrabold text-[#111827]">Filter by Distance &amp; Upfront Fee</h3>
+              <span class="text-[10px] font-bold text-slate-500">4 ETA Zones</span>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-3">
+              ${[
+                { id: 'all', label: 'All Zones' },
+                { id: '20m', label: '≤20m (₹5)' },
+                { id: '30m', label: '20–30m (₹5–10)' },
+                { id: '45m', label: '30–45m (₹15–20)' },
+                { id: '60m', label: '45–60m (₹25–30)' }
+              ].map(p => `
+                <button onclick="setEtaFilter('${p.id}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold border transition-all ${state.etaFilter === p.id ? 'bg-[#111827] text-white border-[#111827]' : 'bg-white text-slate-700 border-slate-200'}">
+                  ${p.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Restaurant Cards -->
+            <div class="space-y-3">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- PHONE TAB 2: CAMPUS+ (Canteen Pre-Order & Weekend Pop-Ups) ---
+      else if (state.phoneNav === 'campusplus') {
+        const board = getSortedLeaderboard();
+        const myRankIdx = board.findIndex(h => h.name === state.hostel);
+        const topHostels = board.slice(0, 5);
+
+        screen.innerHTML = `
+          <div class="p-3.5 space-y-3.5">
+            <div class="p-3.5 rounded-2xl bg-[#111827] text-white">
+              <span class="text-[10px] font-bold uppercase text-[#FC8019]">Step 03 • Campus+ Options</span>
+              <h3 class="text-sm font-extrabold">Zero-Queue Canteen, Pop-Ups &amp; Leaderboard</h3>
+              <p class="text-[11px] text-slate-300">Earn Hostel Points on every Drop &amp; Canteen order to unlock Sunday perks.</p>
+            </div>
+
+            <!-- Mobile IITG Hostel Leaderboard -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-[#111827]"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>IITG Hostel Leaderboard</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Your Rank: #${myRankIdx + 1}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 mb-2.5">+50 pts per Flex Drop • +15 pts per Canteen Pre-Order • #1 wins ₹0 Sunday City Drop</p>
+              <div class="space-y-1.5">
+                ${topHostels.map((h, i) => {
+                  const isMine = h.name === state.hostel;
+                  const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+                  return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] ${isMine ? 'bg-orange-50 border border-[#FC8019] font-extrabold' : 'bg-slate-50 border border-slate-100'}">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 text-center font-bold">${medal}</span>
+                        <span class="truncate text-[#111827]">${h.shortName} ${isMine ? '<span class="text-[9px] text-[#FC8019]">(You)</span>' : ''}</span>
+                      </div>
+                      <span class="font-mono font-extrabold ${i === 0 ? 'text-[#059669]' : 'text-slate-700'}">${h.pts.toLocaleString('en-IN')} pts</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Campus Canteen Pre-Order -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#111827]"><i class="fa-solid fa-mug-hot text-[#FC8019] mr-1.5"></i>Campus Canteen Pre-Order</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669]">₹0 Delivery • ₹2 Fee</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Order from hostel/academic canteens during class &amp; collect during break without queuing.</p>
+              ${state.canteenItems.map(c => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div>
+                    <div class="text-xs font-bold text-[#111827]">${c.name}</div>
+                    <div class="text-[11px] font-extrabold text-[#FC8019]">₹${c.price} <span class="text-slate-400 font-normal">(+₹2 fee)</span></div>
+                  </div>
+                  <button onclick="orderCanteenItem('${c.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${c.ordered ? 'bg-[#059669] text-white' : 'bg-[#FC8019] text-white'}">
+                    ${c.ordered ? 'Token #CAP-14 ✓' : `Pay ₹${c.price + 2}`}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Weekend Restaurant Pop-Ups -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-[#111827]"><i class="fa-solid fa-tent text-[#FC8019] mr-1.5"></i>Weekend Campus Pop-Ups</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-[#FC8019]">Sat 6 PM • Audi Lawn</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-3">Guwahati favorites set up temporary weekend stalls on campus based on pre-bookings.</p>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50 border border-orange-200">
+                <div>
+                  <div class="text-xs font-extrabold text-[#111827]">Fat Belly Momos &amp; Grill Stall</div>
+                  <div class="text-[11px] text-orange-800 font-semibold">${state.popupCount} IITG students pre-booked</div>
+                </div>
+                <button onclick="togglePopupRsvp()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.popupRsvp ? 'bg-[#059669] text-white' : 'bg-[#111827] text-white'}">
+                  ${state.popupRsvp ? 'Booked ✓' : 'Pre-Book'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- PHONE TAB 3: SWIGGY DROPBOX (Photo Proof + Batch Notification) ---
+      else if (state.phoneNav === 'dropbox') {
+        const hostelShort = state.hostel.split(' (')[0];
+        const hasOrder = !!state.myOrder;
+        const delivered = state.riderPhotoTaken || (state.myOrder && state.myOrder.delivered);
+
+        screen.innerHTML = `
+          <div class="p-3.5 space-y-3.5">
+            <div class="p-3.5 rounded-2xl bg-[#059669] text-white">
+              <span class="text-[10px] font-bold uppercase bg-white/20 px-2 py-0.5 rounded-full">Step 04 • Zero Rider Calls</span>
+              <h3 class="text-sm font-extrabold mt-1">${hostelShort} Swiggy DropBox</h3>
+              <p class="text-[11px] text-emerald-100">Rider places batch in insulated DropBox, snaps 1 photo, and alerts everyone instantly.</p>
+            </div>
+
+            ${delivered ? `
+              <!-- Photo Proof Card (Inline Crisp SVG Illustration of Thermal DropBox) -->
+              <div class="bg-white rounded-2xl border-2 border-[#059669] p-3.5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold text-[#059669]"><i class="fa-solid fa-camera mr-1"></i>Rider Delivery Photo Proof</span>
+                  <span class="text-[10px] font-mono font-bold text-slate-500">${state.riderPhotoTime || '8:28 PM'}</span>
+                </div>
+
+                <!-- Visual SVG of Swiggy Thermal DropBox with Sealed Bags -->
+                <div class="w-full h-36 rounded-xl bg-slate-900 p-3 flex items-center justify-center relative overflow-hidden mb-3">
+                  <svg viewBox="0 0 280 120" class="w-full h-full">
+                    <rect x="20" y="12" width="240" height="96" rx="10" fill="#1F2937" stroke="#FC8019" stroke-width="2.5"/>
+                    <rect x="20" y="12" width="240" height="22" rx="8" fill="#FC8019"/>
+                    <text x="140" y="27" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold" font-family="Inter, sans-serif">SWIGGY THERMAL DROPBOX • 64°C</text>
+                    <!-- Sealed Food Bags inside -->
+                    <rect x="38" y="48" width="44" height="48" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                    <text x="60" y="75" text-anchor="middle" fill="#92400E" font-size="9" font-weight="bold">#01</text>
+                    <rect x="92" y="48" width="44" height="48" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                    <text x="114" y="75" text-anchor="middle" fill="#92400E" font-size="9" font-weight="bold">#02</text>
+                    <rect x="146" y="48" width="44" height="48" rx="5" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+                    <text x="168" y="75" text-anchor="middle" fill="#065F46" font-size="9" font-weight="bold">${state.myOrder ? state.myOrder.tag : '#KPL-08'}</text>
+                    <rect x="200" y="48" width="44" height="48" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+                    <text x="222" y="75" text-anchor="middle" fill="#92400E" font-size="9" font-weight="bold">+${Math.max(1, state.riderBags - 3)}</text>
+                  </svg>
+                  <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[9px] text-emerald-300 font-mono">VERIFIED • GUARD DESK</span>
+                </div>
+
+                <div class="text-xs font-bold text-[#111827] mb-1">
+                  ${hasOrder ? `${state.myOrder.dishName} (${state.myOrder.tag})` : `Batch Delivered (${state.riderBags} sealed bags)`}
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">All ${state.riderBags} students in this batch received an instant app notification. Zero individual calls.</p>
+
+                ${hasOrder && !state.myOrder.collected ? `
+                  <button onclick="markOrderCollected()" class="w-full py-2.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold">
+                    <i class="fa-solid fa-check-double mr-1"></i>Mark Collected from DropBox (+₹10 DineCash)
+                  </button>
+                ` : `
+                  <div class="p-2.5 rounded-xl bg-emerald-50 text-[#059669] text-center text-xs font-extrabold">
+                    <i class="fa-solid fa-circle-check mr-1"></i>Collected! +₹10 DineCash credited for Weekend Dineout
+                  </div>
+                `}
+              </div>
+            ` : `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 text-center space-y-2.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-[#FC8019] flex items-center justify-center text-xl">
+                  <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h4 class="text-sm font-extrabold text-[#111827]">
+                  ${hasOrder ? `Order ${state.myOrder.tag} En Route to DropBox` : 'No Active DropBox Delivery Yet'}
+                </h4>
+                <p class="text-xs text-slate-500">
+                  ${hasOrder
+                    ? 'Once the rider places the batch in the thermal DropBox and clicks 1 photo, you will get an instant notification here.'
+                    : 'Join a Flex Drop batch first, or simulate the Rider DropBox Photo right now.'}
+                </p>
+                <button onclick="triggerRiderDropBoxPhoto()" class="w-full py-2.5 rounded-xl bg-[#111827] text-white text-xs font-extrabold">
+                  <i class="fa-solid fa-camera mr-1 text-[#FC8019]"></i>Simulate Rider DropBox Photo Alert
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // --- PHONE TAB 4: WEEKEND GUWAHATI DINEOUT (DineCash Loop) ---
+      else if (state.phoneNav === 'dineout') {
+        screen.innerHTML = `
+          <div class="p-3.5 space-y-3">
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-[#059669] to-emerald-600 text-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-mono bg-white/20 px-2 py-0.5 rounded font-bold">Swiggy Dineout Sync</span>
+                <span class="text-xs font-extrabold">₹${state.dineCash} DineCash</span>
+              </div>
+              <h3 class="text-sm font-extrabold">Weekend Guwahati Hangouts</h3>
+              <p class="text-[11px] text-emerald-100">Spend DineCash earned from Campus Drops on city tables.</p>
+            </div>
+
+            ${state.dineoutBooking ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-[#059669] text-center">
+                <div class="text-xs font-extrabold text-[#059669]"><i class="fa-solid fa-circle-check mr-1"></i>Table Confirmed!</div>
+                <div class="text-xs font-bold text-[#111827] mt-0.5">${state.dineoutBooking.place} • Sat ${state.dineoutBooking.slot}</div>
+                <div class="text-[11px] text-slate-600">₹${state.dineoutBooking.used} DineCash Applied • Ref #GHY-DINE-882</div>
+              </div>
+            ` : ''}
+
+            <div class="space-y-2.5">
+              ${state.dineoutPlaces.map(p => {
+                const isSel = state.selectedDineout && state.selectedDineout.id === p.id;
+                return `
+                  <div class="bg-white p-3 rounded-2xl border ${isSel ? 'border-[#FC8019] ring-1 ring-[#FC8019]' : 'border-slate-200'}">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-extrabold text-[#111827]">${p.name}</div>
+                        <div class="text-[11px] text-slate-500">${p.area}</div>
+                        <div class="text-[10px] font-bold text-[#059669] mt-0.5">${p.discount}</div>
+                      </div>
+                      <button onclick="selectDineoutPlace('${p.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold ${isSel ? 'bg-[#111827] text-white' : 'bg-orange-50 text-[#FC8019]'}">
+                        ${isSel ? 'Selected' : 'Slots'}
+                      </button>
+                    </div>
+                    ${isSel ? `
+                      <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
+                        <div class="grid grid-cols-3 gap-1.5">
+                          ${['7:00 PM', '8:00 PM', '9:00 PM'].map(sl => `
+                            <button onclick="state.selectedDineoutSlot='${sl}'; renderPhoneScreen();" class="py-1.5 rounded-lg text-[11px] font-bold border ${state.selectedDineoutSlot === sl ? 'bg-[#FC8019] text-white border-[#FC8019]' : 'bg-slate-50 text-slate-700 border-slate-200'}">${sl}</button>
+                          `).join('')}
+                        </div>
+                        <button onclick="confirmDineoutBooking()" class="w-full py-2 rounded-xl bg-[#059669] text-white text-xs font-extrabold">
+                          Book Table &amp; Use ₹${state.dineCash} DineCash
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderKitchenDashboard() {
+      const switcher = document.getElementById('kitchen-switcher');
+      switcher.innerHTML = state.kitchens.map(k => `
+        <button onclick="state.selectedKitchenTab='${k.id}'; renderKitchenDashboard();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${state.selectedKitchenTab === k.id ? 'bg-white text-[#111827] shadow-sm' : 'text-slate-600'}">
+          ${k.etaLabel} (${k.kotCount})
+        </button>
+      `).join('');
+
+      const k = state.kitchens.find(x => x.id === state.selectedKitchenTab);
+      document.getElementById('kot-kitchen-title').textContent = k.name;
+      document.getElementById('kot-kitchen-meta').textContent = `${k.etaLabel} • ${k.area} • ${k.within7km ? 'Inside 7km' : 'Thermal Crate City Drop'}`;
+      document.getElementById('kot-cap-text').textContent = `${k.kotCount} / ${k.cap} meals`;
+      document.getElementById('kot-cap-bar').style.width = `${Math.min(100, Math.round((k.kotCount / k.cap) * 100))}%`;
+      document.getElementById('kot-total-profit').textContent = `₹${(k.kotCount * 55).toLocaleString('en-IN')}`;
+
+      document.getElementById('kot-dish-list').innerHTML = k.dishes.map(d => `
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="text-sm font-extrabold text-[#111827]">${d.name}</div>
+            <div class="text-xs text-slate-500">Bulk Prep • Dine-In Price ₹${d.price} • Profit ₹55/meal</div>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-[#111827] text-white text-sm font-extrabold">× ${d.kotQty}</div>
+        </div>
+      `).join('');
+
+      let tagsHtml = '';
+      for (let i = 1; i <= k.kotCount; i++) {
+        tagsHtml += `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border bg-slate-100 text-slate-700 border-slate-200">#IITG-${String(i).padStart(2, '0')}</span>`;
+      }
+      document.getElementById('kot-bag-tags').innerHTML = tagsHtml;
+    }
+
+    function renderRiderManifest() {
+      const bags = state.riderBags;
+      const extraBags = Math.max(0, bags - 1);
+      const extraPay = extraBags * 12;
+      const totalPay = 61.5 + extraPay;
+      const hourly = Math.round((totalPay / 42) * 60);
+      const lift = Math.round(((hourly - 105) / 105) * 100);
+      const hostelShort = state.hostel.split(' (')[0];
+
+      document.getElementById('rider-bag-pill').textContent = `${bags} Student Orders`;
+      document.getElementById('rider-hostel-title').textContent = `Drop at ${hostelShort} Swiggy DropBox`;
+      document.querySelectorAll('.rider-bag-count').forEach(el => el.textContent = bags);
+      document.getElementById('rider-extra-bags').textContent = extraBags;
+      document.getElementById('rider-extra-pay').textContent = `+₹${extraPay.toFixed(2)}`;
+      document.getElementById('rider-total-pay').textContent = `₹${totalPay.toFixed(2)}`;
+      document.getElementById('rider-hourly-rate').textContent = `₹${hourly}/hr`;
+      document.getElementById('rider-hourly-lift').textContent = `+${lift}% vs ₹105/hr solo`;
+
+      const hCode = state.hostel.slice(0, 3).toUpperCase();
+      let bagHtml = '';
+      for (let i = 1; i <= bags; i++) {
+        bagHtml += `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-mono font-bold text-[#111827]">#${hCode}-${String(i).padStart(2, '0')}</span>
+            <span class="text-[#059669] font-bold"><i class="fa-solid fa-temperature-high mr-1"></i>64°C</span>
+          </div>
+        `;
+      }
+      document.getElementById('rider-bag-list').innerHTML = bagHtml;
+
+      const btn = document.getElementById('btn-rider-drop');
+      if (state.riderPhotoTaken) {
+        btn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>DropBox Photo Sent • All ${bags} Students Notified (Zero Calls)</span>`;
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-camera"></i><span>Snap DropBox Photo &amp; Notify All ${bags} Students</span>`;
+      }
+    }
+
+    function renderMcpInspector() {
+      const container = document.getElementById('mcp-log-container');
+      container.innerHTML = state.mcpLogs.map(log => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${log.server.includes('food') ? 'bg-orange-50 text-[#FC8019]' : 'bg-emerald-50 text-[#059669]'}">${log.tool}</span>
+              <span class="text-xs font-mono text-slate-500">${log.server}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+              <span>${log.time}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">${log.latency}ms</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] font-mono">
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-200 overflow-x-auto">
+              <div class="text-[10px] text-slate-400 mb-1 uppercase">Request</div>
+              <pre>${JSON.stringify(log.req, null, 2)}</pre>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-emerald-300 overflow-x-auto">
+              <div class="text-[10px] text-slate-400 mb-1 uppercase">Response (200 OK)</div>
+              <pre>${JSON.stringify(log.res, null, 2)}</pre>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function triggerTestMcp(type) {
+      if (type === 'food') {
+        logMcpCall('food', 'search_eta_bands', { hostel: state.hostel, include_unlisted_gate: true }, { zones: 4, local_gate_unlocked: true });
+      } else {
+        logMcpCall('dineout', 'search_guwahati_tables', { dinecash_inr: state.dineCash }, { matches: 3, weekend_ready: true });
+      }
+      showToast(`Logged ${type.toUpperCase()} MCP sync payload`);
+    }
+
+    function clearMcpLogs() {
+      state.mcpLogs = [];
+      renderMcpInspector();
+      updateHeaderBadges();
+    }
+
+    function renderTelemetry() {
+      document.getElementById('wallet-dinecash-val').textContent = `₹${state.dineCash}`;
+      document.getElementById('chip-skip-status').textContent = state.skipNightActive ? '₹25 OFF' : 'OFF';
+      document.getElementById('one-lite-label').textContent = state.oneLite ? 'ON' : 'OFF';
+      document.getElementById('one-lite-btn').className = state.oneLite
+        ? 'shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-orange-50 text-[#FC8019] border-orange-200'
+        : 'shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-500 border-slate-200';
+
+      const bags = state.riderBags;
+      const riderPay = 61.5 + Math.max(0, bags - 1) * 12;
+      const hourly = Math.round((riderPay / 42) * 60);
+
+      document.getElementById('econ-batch-size').textContent = bags;
+      document.getElementById('econ-rider-hr').textContent = `₹${hourly}/hr`;
+      document.getElementById('econ-session-orders').textContent = `${state.sessionOrders} session orders`;
+    }
+
+    function renderLeaderboard() {
+      const board = getSortedLeaderboard();
+      const myIdx = board.findIndex(h => h.name === state.hostel);
+      const top5 = board.slice(0, 5);
+      const displayRows = top5.some(h => h.name === state.hostel)
+        ? top5
+        : [...board.slice(0, 4), board[myIdx]];
+
+      const rankEl = document.getElementById('studio-my-hostel-rank');
+      if (rankEl) rankEl.textContent = `${state.hostel.split(' (')[0]}: #${myIdx + 1}`;
+
+      const listEl = document.getElementById('studio-leaderboard-list');
+      if (!listEl) return;
+      listEl.innerHTML = displayRows.map(h => {
+        const rank = board.findIndex(x => x.name === h.name) + 1;
+        const isMine = h.name === state.hostel;
+        const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all ${isMine ? 'bg-orange-50 border border-[#FC8019] font-extrabold' : 'bg-slate-50 border border-slate-100'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 text-center font-bold">${badge}</span>
+              <span class="truncate text-[#111827]">${h.shortName}</span>
+              ${isMine ? '<span class="px-1.5 py-0.5 rounded bg-[#FC8019] text-white text-[9px] font-bold">SELECTED</span>' : ''}
+            </div>
+            <span class="font-mono font-extrabold ${rank === 1 ? 'text-[#059669]' : 'text-slate-700'}">${h.pts.toLocaleString('en-IN')} pts</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateHeaderBadges() {
+      const k4 = state.kitchens.find(k => k.id === 'k4');
+      document.getElementById('badge-kitchen-count').textContent = k4.kotCount;
+      document.getElementById('badge-rider-bags').textContent = state.riderBags;
+      document.getElementById('badge-mcp-count').textContent = state.mcpLogs.length;
+    }
+
+    function renderAll() {
+      renderTelemetry();
+      renderLeaderboard();
+      renderPhoneScreen();
+      renderKitchenDashboard();
+      renderRiderManifest();
+      renderMcpInspector();
+      updateHeaderBadges();
+    }
+
+    // Initialize after window load
+    window.onload = function () {
+      switchMainTab('student');
+      renderAll();
+    };
+  </script>
+</body>
+</html>
